@@ -1,0 +1,52 @@
+# This is a basic workflow to help you get started with Actions
+
+name: Build DocuPad APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'DocuPad-flutter-project.zip'
+      - '.github/workflows/android.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.32.0'
+          channel: stable
+
+      - name: Extract DocuPad
+        run: unzip -q DocuPad-flutter-project.zip -d project
+
+      - name: Generate Android folder
+        working-directory: project/docupad
+        run: |
+          chmod +x setup.sh
+          ./setup.sh
+
+      - name: Build release APK
+        working-directory: project/docupad
+        run: flutter build apk --release
+
+      - name: Save APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: DocuPad-APK
+          path: project/docupad/build/app/outputs/flutter-apk/app-release.apk
