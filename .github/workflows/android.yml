@@ -56,3 +56,9 @@ jobs:
       - name: Build release APK
         working-directory: project/docupad
         run: flutter build apk --release
+
+      - name: Save APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: DocuPad-APK
+          path: project/docupad/build/app/outputs/flutter-apk/app-release.apk
