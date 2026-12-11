@@ -36,11 +36,12 @@ jobs:
       - name: Extract DocuPad
         run: unzip -q DocuPad-flutter-project.zip -d project
 
-      - name: Fix archive dependency
+      
+      - name: Fix dependencies
         working-directory: project/docupad
         run: |
-          sed -i 's/archive: \^4\.0\.8/archive: ^3.6.1/' pubspec.yaml
-          grep -n 'archive:' pubspec.yaml
+          sed -i 's/xml: \^6.5.0/xml: ^7.0.1/' pubspec.yaml
+          grep -n 'xml:' pubspec.yaml
 
       - name: Generate Android folder
         working-directory: project/docupad
@@ -48,12 +49,10 @@ jobs:
           chmod +x setup.sh
           ./setup.sh
 
+      - name: Get Flutter dependencies
+        working-directory: project/docupad
+        run: flutter pub get
+
       - name: Build release APK
         working-directory: project/docupad
         run: flutter build apk --release
-
-      - name: Save APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: DocuPad-APK
-          path: project/docupad/build/app/outputs/flutter-apk/app-release.apk
