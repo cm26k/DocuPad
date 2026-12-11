@@ -1,5 +1,6 @@
 # This is a basic workflow to help you get started with Actions
 
+
 name: Build DocuPad APK
 
 on:
@@ -34,6 +35,12 @@ jobs:
 
       - name: Extract DocuPad
         run: unzip -q DocuPad-flutter-project.zip -d project
+
+      - name: Fix archive dependency
+        working-directory: project/docupad
+        run: |
+          sed -i 's/archive: \^4\.0\.8/archive: ^3.6.1/' pubspec.yaml
+          grep -n 'archive:' pubspec.yaml
 
       - name: Generate Android folder
         working-directory: project/docupad
